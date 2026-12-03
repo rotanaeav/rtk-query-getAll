@@ -10,7 +10,7 @@ export const api = createApi({
   endpoints: (builder) => ({
     getProducts: builder.query<ProductResponse, QueryParams | void>({
       query: (params) => ({
-        url: "products",
+        url: "/api/v1/products",
         params: {
           page: params?.page ?? 0,
           size: params?.size ?? 12,
