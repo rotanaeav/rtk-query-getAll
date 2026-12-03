@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import {
-  type ColumnFiltersState,
   type ColumnVisibilityState,
   type SortingState,
   flexRender,
@@ -34,37 +33,52 @@ export function DataTable({
   onPageChange,
 }: DataTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
-  );
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>({});
-  const data = productResponse.content;
+  const [search, setSearch] = React.useState("");
+  const [category, setCategory] = React.useState("");
+
+  const categories = React.useMemo(() => {
+    const set = new Set<string>();
+    productResponse.content.forEach((item) => {
+      if (item?.category?.name) set.add(item.category.name);
+    });
+    return Array.from(set);
+  }, [productResponse.content]);
+
+  const filteredData = React.useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return productResponse.content.filter((item) => {
+      const matchesSearch =
+        query === "" || item.name.toLowerCase().includes(query);
+      const matchesCategory =
+        category === "" || item.category?.name === category;
+      return matchesSearch && matchesCategory;
+    });
+  }, [productResponse.content, search, category]);
+
   const table = useTable({
     features,
-    data,
+    data: filteredData,
     columns,
     onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     state: {
       sorting,
-      columnFilters,
       columnVisibility,
     },
   });
 
-  const categories = React.useMemo(() => {
-    const set = new Set<string>();
-    data.forEach((item) => {
-      if (item?.category?.name) set.add(item.category.name);
-    });
-    return Array.from(set);
-  }, [data]);
-
   return (
     <div className="w-full space-y-4">
-      <DataTableToolbar table={table} categories={categories} />
+      <DataTableToolbar
+        table={table}
+        categories={categories}
+        search={search}
+        onSearchChange={setSearch}
+        category={category}
+        onCategoryChange={setCategory}
+      />
 
       <div className="rounded-md border">
         <Table>

@@ -16,26 +16,33 @@ import { features } from "./data-table-features";
 interface DataTableToolbarProps {
   table: Table<typeof features, Product>;
   categories: string[];
+  search: string;
+  onSearchChange: (value: string) => void;
+  category: string;
+  onCategoryChange: (value: string) => void;
 }
 
-export function DataTableToolbar({ table, categories }: DataTableToolbarProps) {
+export function DataTableToolbar({
+  table,
+  categories,
+  search,
+  onSearchChange,
+  category,
+  onCategoryChange,
+}: DataTableToolbarProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Input
           placeholder="Search products..."
-          value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-          onChange={(e) =>
-            table.getColumn("name")?.setFilterValue(e.target.value)
-          }
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
           className="max-w-xs"
         />
 
         <select
-          value={(table.getColumn("category")?.getFilterValue() as string) ?? ""}
-          onChange={(e) =>
-            table.getColumn("category")?.setFilterValue(e.target.value)
-          }
+          value={category}
+          onChange={(e) => onCategoryChange(e.target.value)}
           className="h-9 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">All Categories</option>
